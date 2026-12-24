@@ -35,7 +35,7 @@
 {#snippet difficultyActions()}
     {#if adjustmentPercent !== 0}
         <span
-            class="pointer-events-none absolute inset-x-0 top-full -mt-1.5 sm:mt-0 text-center text-[10px] sm:text-xs leading-none tabular-nums text-neutral-400 dark:text-neutral-500"
+            class="pointer-events-none absolute inset-x-0 top-full -mt-1.5 sm:mt-0 text-center text-[10px] sm:text-xs leading-none tabular-nums font-medium text-pink-300/80"
             >{adjustmentPercent > 0 ? '+' : '−'}{Math.abs(adjustmentPercent)}%</span
         >
     {/if}
