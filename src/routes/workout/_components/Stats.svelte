@@ -12,6 +12,10 @@
     }
 
     const adjustDifficulty = (delta: number) => difficulty.update((d) => (d || 1) + delta);
+    const adjustmentPercent = $derived(Math.round((($difficulty || 1) - 1) * 100));
+    const adjustmentColor = $derived(
+        adjustmentPercent > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400',
+    );
     const skip = (ms: number) => currentTime.add(ms);
 
     const smallClasses =
@@ -32,6 +36,12 @@
 {/snippet}
 
 {#snippet difficultyActions()}
+    {#if adjustmentPercent !== 0}
+        <span
+            class="pointer-events-none absolute inset-x-0 top-full -mt-1.5 sm:mt-0 text-center text-[10px] sm:text-xs leading-none tabular-nums {adjustmentColor}"
+            >{adjustmentPercent > 0 ? '+' : '−'}{Math.abs(adjustmentPercent)}%</span
+        >
+    {/if}
     {@render stepColumn(
         { label: '+', title: '+1%', onclick: () => adjustDifficulty(0.01) },
         { label: '−', title: '-1%', onclick: () => adjustDifficulty(-0.01) },
