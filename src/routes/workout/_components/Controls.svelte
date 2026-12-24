@@ -11,6 +11,7 @@
         resetRecording,
         stopRecording,
     } from '../_stores/workoutRecording';
+    import { resendTarget } from '../_stores/trainer';
 
     let status = $derived($workoutRecording.status);
 
@@ -18,6 +19,7 @@
         activateAudioContext();
         currentTime.start();
         startRecording();
+        resendTarget();
     }
 
     function handlePause() {

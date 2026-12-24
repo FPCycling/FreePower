@@ -1,10 +1,11 @@
 /// <reference types="../../node_modules/@types/web-bluetooth" />
 
-import { derived, writable } from 'svelte/store';
+import { derived, get, writable } from 'svelte/store';
 import type { TrainerMetrics } from '../_types/trainer';
 import { parseTrainer } from '../_bluetooth/trainer';
 import { currentWatts } from '../_stores/currentWorkout';
 import { createDeviceConnection } from '../_bluetooth/deviceConnection';
+import { createErgWriter } from '../_bluetooth/ergWriter';
 import { debugMode } from './debugMode';
 
 const _trainerMetrics = writable<TrainerMetrics>({
@@ -34,7 +35,7 @@ export const trainerConnection = derived([trainerDevice.state, debugMode], ([$st
 export const handlePairTrainerClick = trainerDevice.pair;
 export const reconnectTrainer = trainerDevice.reconnect;
 
-let ergCharacteristic: BluetoothRemoteGATTCharacteristic;
+let sendErg: ((watts: number) => Promise<void>) | undefined;
 let unsubscribeErg: (() => void) | undefined;
 
 async function listenToMeasurements(service: BluetoothRemoteGATTService) {
@@ -48,15 +49,20 @@ async function listenToMeasurements(service: BluetoothRemoteGATTService) {
 }
 
 async function listenToControl(service: BluetoothRemoteGATTService) {
-    ergCharacteristic = await service.getCharacteristic('a026e005-0a7d-4ab3-97fa-f1500f9feb8b');
+    const ergCharacteristic = await service.getCharacteristic('a026e005-0a7d-4ab3-97fa-f1500f9feb8b');
     await ergCharacteristic.startNotifications();
+    sendErg = createErgWriter(ergCharacteristic);
 
     // Replace the previous subscription so a reconnect does not send each target twice.
     unsubscribeErg?.();
-    unsubscribeErg = currentWatts.subscribe((watts) => {
-        if (watts !== undefined) {
-            const resistance = new Uint8Array([0x42, watts & 255, watts >> 8]);
-            ergCharacteristic.writeValue(resistance);
-        }
-    });
+    unsubscribeErg = currentWatts.subscribe(sendTarget);
+}
+
+function sendTarget(watts: number | undefined) {
+    if (watts !== undefined) void sendErg?.(watts);
+}
+
+/** Sends the current target again, for a trainer that is not in ERG mode although the target did not change. */
+export function resendTarget(): void {
+    sendTarget(get(currentWatts));
 }
