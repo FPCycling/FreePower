@@ -12,6 +12,7 @@
         stopRecording,
     } from '../_stores/workoutRecording';
     import { resendTarget } from '../_stores/trainer';
+    import AutoResume from './AutoResume.svelte';
 
     let status = $derived($workoutRecording.status);
 
@@ -80,6 +81,7 @@
         {/if}
         {#if status === RecordingStatus.Paused}
             <Button kind="minimal" onclick={handleReset}>Reset</Button>
+            <AutoResume onResume={handleStart} />
         {/if}
     {/if}
 </div>
