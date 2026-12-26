@@ -13,7 +13,7 @@
         state === 'connected'
             ? `${label} connected. Click to pair again.`
             : state === 'connecting'
-              ? `Connecting to ${label}…`
+              ? `Looking for ${label}. Click to pick a device.`
               : pairLabel,
     );
     const colors = $derived(
